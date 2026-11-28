@@ -38,7 +38,7 @@ namespace SA3D.Modeling.Convert.MeshConverters
 			}
 		}
 
-		private static void ConvertGinjaMeshset(string meshName, MeshSetConversionContext context, IEnumerable<GinjaMeshSet> meshSets)
+		private static void ConvertGinjaMeshset(string meshName, MeshSetConversionContext context, IEnumerable<GinjaMeshSet> meshSets, bool transparent)
 		{
 			Vector3[]? positions = null;
 			Vector3[]? normals = null;
@@ -59,6 +59,10 @@ namespace SA3D.Modeling.Convert.MeshConverters
 			}
 
 			WeightedMaterial material = WeightedMaterial.DefaultValues;
+
+			material.AlphaMode = transparent
+				? AlphaMode.TransparentForceAlphaClipOn
+				: AlphaMode.Opaque;
 
 			foreach(GinjaMeshSet meshSet in meshSets)
 			{
@@ -110,17 +114,11 @@ namespace SA3D.Modeling.Convert.MeshConverters
 								material.IgnoreSpecular = stripFlagsParameter.IgnoreSpecular;
 								material.IgnoreAmbient = stripFlagsParameter.IgnoreAmbient;
 
-								if(!stripFlagsParameter.UseAlpha)
+								if(transparent)
 								{
-									material.AlphaMode = AlphaMode.Opaque;
-								}
-								else if(stripFlagsParameter.NoPunchThrough)
-								{
-									material.AlphaMode = AlphaMode.TransparentForceAlphaClipOff;
-								}
-								else
-								{
-									material.AlphaMode = AlphaMode.TransparentForceAlphaClipOn;
+									material.AlphaMode = stripFlagsParameter.NoPunchThrough
+										? AlphaMode.TransparentForceAlphaClipOff
+										: AlphaMode.TransparentForceAlphaClipOn;
 								}
 
 								material.DoubleSided = stripFlagsParameter.DoubleSided;
@@ -132,7 +130,6 @@ namespace SA3D.Modeling.Convert.MeshConverters
 							case GinjaBlendAlphaParameter blendAlphaParameter:
 								material.SourceBlendMode = blendAlphaParameter.SourceAlpha;
 								material.DestinationBlendMode = blendAlphaParameter.DestinationAlpha;
-								// material.AlphaMode // we ignore this and instead rely on the flags in GinjaStripFlagsParameter
 								break;
 
 							case GinjaDiffuseColorParameter diffuseColorParameter:
@@ -262,12 +259,12 @@ namespace SA3D.Modeling.Convert.MeshConverters
 
 			if(mesh.OpaqueMeshes != null)
 			{
-				ConvertGinjaMeshset(mesh.Label, context, mesh.OpaqueMeshes);
+				ConvertGinjaMeshset(mesh.Label, context, mesh.OpaqueMeshes, false);
 			}
 
 			if(mesh.TransparentMeshes != null)
 			{
-				ConvertGinjaMeshset(mesh.Label, context, mesh.TransparentMeshes);
+				ConvertGinjaMeshset(mesh.Label, context, mesh.TransparentMeshes, true);
 			}
 
 			if(context.TriangleSets.Count == 0)
@@ -295,7 +292,7 @@ namespace SA3D.Modeling.Convert.MeshConverters
 					continue;
 				}
 
-				if(ConvertMeshToWeighted(mesh) is  MeshConversionInfo info)
+				if(ConvertMeshToWeighted(mesh) is MeshConversionInfo info)
 				{
 					result.Add(info);
 				}

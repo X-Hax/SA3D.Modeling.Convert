@@ -2,8 +2,6 @@
 using SA3D.Modeling.Mesh.Ginja.Parameters;
 using SA3D.Modeling.Structs;
 using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices.Marshalling;
 
 namespace SA3D.Modeling.Convert.Weighted
 {
