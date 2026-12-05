@@ -62,27 +62,32 @@ namespace SA3D.Modeling.Convert.Weighted
 		/// <summary>
 		/// Whether to use normal mapping for textures.
 		/// </summary>
-		NormalMapping = Flag16.B9,
+		EnvironmentMapping = Flag16.B9,
 
 		/// <summary>
 		/// Ignores lighting as a whole.
 		/// </summary>
-		NoLighting = Flag16.B10,
+		IgnoreLighting = Flag16.B10,
 
 		/// <summary>
 		/// Ignores ambient lighting.
 		/// </summary>
-		NoAmbient = Flag16.B11,
+		IgnoreAmbient = Flag16.B11,
 
 		/// <summary>
 		/// Ignores specular lighting.
 		/// </summary>
-		NoSpecular = Flag16.B12,
+		IgnoreSpecular = Flag16.B12,
 
 		/// <summary>
 		/// Ignores interpolated normals and instead renders every polygon flat.
 		/// </summary>
-		Flat = Flag16.B13,
+		FlatShading = Flag16.B13,
+
+		/// <summary>
+		/// Force-includes texture coordinates into the export
+		/// </summary>
+		ForceIncludeTextureCoordinates = Flag16.B14
 
 	}
 }

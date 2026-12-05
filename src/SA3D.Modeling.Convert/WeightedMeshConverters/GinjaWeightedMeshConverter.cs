@@ -90,7 +90,7 @@ namespace SA3D.Modeling.Convert.WeightedMeshConverters
 							_colors.Add(corner.Diffuse);
 						}
 
-						if(material.UseTexture)
+						if(material.IncludeTextureCoordinates)
 						{
 							ginjaCorner.TexCoord0Index = (ushort)_texcoords.Count;
 							_texcoords.Add(corner.TexCoord * texcoordFactor);

@@ -110,6 +110,16 @@ namespace SA3D.Modeling.Convert.Weighted
 			}
 		}
 
+		/// <summary>
+		/// Whether texture coordinates are actually used by the material
+		/// </summary>
+		public readonly bool UsesTextureCoordinates => UseTexture && !EnvironmentMapping;
+
+		/// <summary>
+		/// Wether texture coordinates are (to be) included in the mesh data
+		/// </summary>
+		public readonly bool IncludeTextureCoordinates => UsesTextureCoordinates || ForceIncludeTextureCoordinates;
+
 		#endregion
 
 		#region Attribute Properties
@@ -200,8 +210,8 @@ namespace SA3D.Modeling.Convert.Weighted
 		/// </summary>
 		public bool EnvironmentMapping
 		{
-			readonly get => HasAttributes(WeightedMaterialAttributes.NormalMapping);
-			set => SetAttributes(WeightedMaterialAttributes.NormalMapping, value);
+			readonly get => HasAttributes(WeightedMaterialAttributes.EnvironmentMapping);
+			set => SetAttributes(WeightedMaterialAttributes.EnvironmentMapping, value);
 		}
 
 		/// <summary>
@@ -210,8 +220,8 @@ namespace SA3D.Modeling.Convert.Weighted
 		/// </summary>
 		public bool IgnoreLighting
 		{
-			readonly get => HasAttributes(WeightedMaterialAttributes.NoLighting);
-			set => SetAttributes(WeightedMaterialAttributes.NoLighting, value);
+			readonly get => HasAttributes(WeightedMaterialAttributes.IgnoreLighting);
+			set => SetAttributes(WeightedMaterialAttributes.IgnoreLighting, value);
 		}
 
 		/// <summary>
@@ -220,8 +230,8 @@ namespace SA3D.Modeling.Convert.Weighted
 		/// </summary>
 		public bool IgnoreAmbient
 		{
-			readonly get => HasAttributes(WeightedMaterialAttributes.NoAmbient);
-			set => SetAttributes(WeightedMaterialAttributes.NoAmbient, value);
+			readonly get => HasAttributes(WeightedMaterialAttributes.IgnoreAmbient);
+			set => SetAttributes(WeightedMaterialAttributes.IgnoreAmbient, value);
 		}
 
 		/// <summary>
@@ -230,8 +240,8 @@ namespace SA3D.Modeling.Convert.Weighted
 		/// </summary>
 		public bool IgnoreSpecular
 		{
-			readonly get => HasAttributes(WeightedMaterialAttributes.NoSpecular);
-			set => SetAttributes(WeightedMaterialAttributes.NoSpecular, value);
+			readonly get => HasAttributes(WeightedMaterialAttributes.IgnoreSpecular);
+			set => SetAttributes(WeightedMaterialAttributes.IgnoreSpecular, value);
 		}
 
 		/// <summary>
@@ -240,8 +250,17 @@ namespace SA3D.Modeling.Convert.Weighted
 		/// </summary>
 		public bool FlatShading
 		{
-			readonly get => HasAttributes(WeightedMaterialAttributes.Flat);
-			set => SetAttributes(WeightedMaterialAttributes.Flat, value);
+			readonly get => HasAttributes(WeightedMaterialAttributes.FlatShading);
+			set => SetAttributes(WeightedMaterialAttributes.FlatShading, value);
+		}
+
+		/// <summary>
+		/// Force-includes texture coordinates into the export
+		/// </summary>
+		public bool ForceIncludeTextureCoordinates
+		{
+			readonly get => HasAttributes(WeightedMaterialAttributes.ForceIncludeTextureCoordinates);
+			set => SetAttributes(WeightedMaterialAttributes.ForceIncludeTextureCoordinates, value);
 		}
 
 		#endregion
@@ -257,11 +276,6 @@ namespace SA3D.Modeling.Convert.Weighted
 		/// Use vertex colors for ambient color, instead of <see cref="Ambient"/>
 		/// </summary>
 		public bool GinjaUseVertexColorForAmbient { readonly get; set; }
-
-		/// <summary>
-		/// Ginja texture slot to use
-		/// </summary>
-		public byte GinjaTextureSlot { readonly get; set; }
 
 		/// <summary>
 		/// Ginja tev stage parameter container
@@ -301,7 +315,6 @@ namespace SA3D.Modeling.Convert.Weighted
 			GinjaTexGenParameter = template.GinjaTexGenParameter;
 			GinjaUseVertexColorForDiffuse = template.GinjaUseVertexColorForDiffuse;
 			GinjaUseVertexColorForAmbient = template.GinjaUseVertexColorForAmbient;
-			GinjaTextureSlot = template.GinjaTextureSlot;
 		}
 
 
@@ -356,7 +369,6 @@ namespace SA3D.Modeling.Convert.Weighted
 				   PolygonAttributeCount == material.PolygonAttributeCount &&
 				   GinjaUseVertexColorForDiffuse == material.GinjaUseVertexColorForDiffuse &&
 				   GinjaUseVertexColorForAmbient == material.GinjaUseVertexColorForAmbient &&
-				   GinjaTextureSlot == material.GinjaTextureSlot &&
 				   GinjaTevStageParameter.Data == material.GinjaTevStageParameter.Data &&
 				   GinjaTexGenParameter.Data == material.GinjaTexGenParameter.Data;
 		}
@@ -392,7 +404,6 @@ namespace SA3D.Modeling.Convert.Weighted
 			hash.Add(FlatShading);
 			hash.Add(GinjaUseVertexColorForDiffuse);
 			hash.Add(GinjaUseVertexColorForAmbient);
-			hash.Add(GinjaTextureSlot);
 			hash.Add(GinjaTevStageParameter);
 			hash.Add(GinjaTexGenParameter);
 			return hash.ToHashCode();

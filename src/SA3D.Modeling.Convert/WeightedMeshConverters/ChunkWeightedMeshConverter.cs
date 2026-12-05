@@ -857,7 +857,7 @@ namespace SA3D.Modeling.Convert.WeightedMeshConverters
 				};
 
 				stripChunk.ChangeType(
-					!material.UseTexture
+					!material.IncludeTextureCoordinates
 					? PolyChunkType.Strip_Blank
 					: material.TexcoordPrecisionLevel >= 2
 					? PolyChunkType.Strip_HDTex

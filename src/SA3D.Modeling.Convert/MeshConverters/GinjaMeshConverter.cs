@@ -107,6 +107,7 @@ namespace SA3D.Modeling.Convert.MeshConverters
 							case GinjaIndexFormatParameter indexFormatParameter:
 								indexFormat = indexFormatParameter.IndexFormat;
 								material.UseTexture = indexFormat.HasFlag(GinjaIndexFormat.HasTexCoord0);
+								material.ForceIncludeTextureCoordinates = !material.UsesTextureCoordinates && texcoords != null;
 								break;
 
 							case GinjaStripFlagsParameter stripFlagsParameter:
@@ -149,7 +150,6 @@ namespace SA3D.Modeling.Convert.MeshConverters
 
 							case GinjaTextureParameter textureParameter:
 								material.TextureIndex = textureParameter.TextureID;
-								material.GinjaTextureSlot = textureParameter.TextureSlot;
 								material.ClampU = !textureParameter.Tiling.HasFlag(GinjaTileMode.RepeatU);
 								material.ClampV = !textureParameter.Tiling.HasFlag(GinjaTileMode.RepeatV);
 								material.MirrorU = textureParameter.Tiling.HasFlag(GinjaTileMode.MirrorU);

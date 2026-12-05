@@ -521,6 +521,8 @@ namespace SA3D.Modeling.Convert.MeshConverters
 						_activeMaterial.TexcoordPrecisionLevel = (byte)(stripChunk.Type.CheckStripHasHDTexcoords() ? 2 : 0);
 						_activeMaterial.PolygonAttributeCount = (byte)stripChunk.TriangleAttributeCount;
 
+						_activeMaterial.ForceIncludeTextureCoordinates = !_activeMaterial.UsesTextureCoordinates && stripChunk.Type.GetStripTexCoordCount() > 1;
+
 						ProcessStripChunk(stripChunk);
 						break;
 				}

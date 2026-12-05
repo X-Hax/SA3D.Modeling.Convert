@@ -70,11 +70,10 @@ namespace SA3D.Modeling.Convert.MeshConverters
 
 				if(triangles.Length > 0)
 				{
-
 					triangleSets.Add(triangles);
 
 					BasicMaterial material = mesh.Materials[meshSet.MaterialIndex];
-					materials.Add(new()
+					WeightedMaterial weightedMaterial = new()
 					{
 						Diffuse = material.DiffuseColor,
 						Specular = material.SpecularColor,
@@ -96,7 +95,11 @@ namespace SA3D.Modeling.Convert.MeshConverters
 						IgnoreLighting = material.Attributes.IgnoreLighting,
 						IgnoreSpecular = material.Attributes.IgnoreSpecular,
 						FlatShading = material.Attributes.FlatShading
-					});
+					};
+
+					weightedMaterial.ForceIncludeTextureCoordinates = !weightedMaterial.UsesTextureCoordinates && meshSet.TextureCoordinates != null;
+
+					materials.Add(weightedMaterial);
 				}
 			}
 

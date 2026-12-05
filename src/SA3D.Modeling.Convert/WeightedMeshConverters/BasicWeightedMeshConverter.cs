@@ -336,7 +336,7 @@ namespace SA3D.Modeling.Convert.WeightedMeshConverters
 					}
 
 					Color[]? colors = mesh.HasDiffuseColors ? [.. cornerEnumerable.Select(x => x.Diffuse)] : null;
-					Vector2[]? texcoords = (material.UseTexture && !material.EnvironmentMapping) ? [.. cornerEnumerable.Select(x => x.TexCoord)] : null;
+					Vector2[]? texcoords = material.IncludeTextureCoordinates ? [.. cornerEnumerable.Select(x => x.TexCoord)] : null;
 
 					string meshSetLabel = meshLabel + "_set" + _meshSets.Count;
 
