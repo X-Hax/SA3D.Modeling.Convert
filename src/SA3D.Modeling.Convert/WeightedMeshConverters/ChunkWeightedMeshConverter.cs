@@ -593,8 +593,17 @@ namespace SA3D.Modeling.Convert.WeightedMeshConverters
 			VertexChunk[][] result = new VertexChunk[_weightIndexOrder.Length][];
 
 			ushort vertexOffset = 0;
-			bool hasNormals = mesh.ChunkVertexType.CheckHasNormal();
-			bool hasUserAttributes = mesh.ChunkVertexType.CheckHasUserAttributes();
+
+			VertexChunkType chunkType = mesh.ChunkVertexType switch
+			{
+				VertexChunkType.Attributes => VertexChunkType.Blank,
+				VertexChunkType.NormalAttributes => VertexChunkType.Normal,
+				VertexChunkType.AttributesDiffuse => VertexChunkType.Diffuse,
+				_ => mesh.ChunkVertexType
+			};
+
+			bool hasNormals = chunkType.CheckHasNormal();
+			bool hasUserAttributes = chunkType.CheckHasUserAttributes();
 
 			foreach(int weightIndex in _weightIndexOrder)
 			{
@@ -635,7 +644,7 @@ namespace SA3D.Modeling.Convert.WeightedMeshConverters
 				result[weightIndex] = [
 					new()
 					{
-						Type = mesh.ChunkVertexType,
+						Type = chunkType,
 						IndexOffset = vertexOffset,
 						Vertices = [.. chunkVertices],
 					}
