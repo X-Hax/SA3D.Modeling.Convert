@@ -836,6 +836,21 @@ namespace SA3D.Modeling.Convert.WeightedMeshConverters
 						activeMaterial.MipmapDistanceMultiplier = mdm.MipmapDistanceMultiplier;
 					}
 				}
+
+				// ========================= Polygons =========================
+
+				if(material.IncludeTextureCoordinates)
+				{
+					const float lduvFactor = 256f;
+					const float hduvFactor = 1024f;
+					float uvFactor = material.TexcoordPrecisionLevel >= 2 ? hduvFactor : lduvFactor;
+
+					for(int i = 0; i < triangles.Length; i++)
+					{
+						triangles[i].Texcoord *= uvFactor;
+						triangles[i].Texcoord2 *= uvFactor;
+					}
+				}
 				else
 				{
 					// ensuring no UVs
@@ -846,12 +861,12 @@ namespace SA3D.Modeling.Convert.WeightedMeshConverters
 					}
 				}
 
-				// ========================= Polygon Properties =========================
-
 				ChunkStrip[] strips = [
 					.. TriangleStrippifier.Global.StrippifyReversable(triangles, c => c.Index, 1)
 						.Select(x => new ChunkStrip(x.Corners, x.Reverse))
 				];
+
+				// ========================= Polygon Properties =========================
 
 				StripChunk stripChunk = new()
 				{
@@ -874,6 +889,8 @@ namespace SA3D.Modeling.Convert.WeightedMeshConverters
 				);
 
 				result.Add(stripChunk);
+
+				// ========================= Polygons =========================
 
 				activeMaterial.AlphaMode = material.AlphaMode;
 				activeMaterial.DoubleSided = material.DoubleSided;
