@@ -16,7 +16,10 @@ namespace SA3D.Modeling.Convert.Weighted
 	[JsonConverter(typeof(JsonConverter))]
 	public struct WeightedMaterial : IEquatable<WeightedMaterial>
 	{
-		private class JsonConverter : SimpleJsonObjectConverter<WeightedMaterial>
+		/// <summary>
+		/// Json converter
+		/// </summary>
+		public class JsonConverter : SimpleJsonObjectConverter<WeightedMaterial>
 		{
 			private const string _diffuse = nameof(Diffuse);
 			private const string _specular = nameof(Specular);
@@ -48,6 +51,7 @@ namespace SA3D.Modeling.Convert.Weighted
 			private const string _ginjaTevStageParameter = nameof(GinjaTevStageParameter);
 			private const string _ginjaTexGenParameter = nameof(GinjaTexGenParameter);
 
+			/// <inheritdoc/>
 			public override ReadOnlyDictionary<string, PropertyDefinition> PropertyDefinitions { get; } = new(new Dictionary<string, PropertyDefinition>()
 			{
 				{ _diffuse, new(PropertyTokenType.String, DefaultValues.Diffuse) },
@@ -81,6 +85,7 @@ namespace SA3D.Modeling.Convert.Weighted
 				{ _ginjaTexGenParameter, new(PropertyTokenType.Object, DefaultValues.GinjaTexGenParameter) },
 			});
 
+			/// <inheritdoc/>
 			protected override object? ReadValue(ref Utf8JsonReader reader, string propertyName, ReadOnlyDictionary<string, object?> values, JsonSerializerOptions options)
 			{
 				switch(propertyName)
@@ -130,6 +135,7 @@ namespace SA3D.Modeling.Convert.Weighted
 				}
 			}
 
+			/// <inheritdoc/>
 			protected override WeightedMaterial Create(ReadOnlyDictionary<string, object?> values)
 			{
 				return new()
@@ -166,6 +172,7 @@ namespace SA3D.Modeling.Convert.Weighted
 				};
 			}
 
+			/// <inheritdoc/>
 			protected override void WriteValues(Utf8JsonWriter writer, WeightedMaterial value, JsonSerializerOptions options)
 			{
 				void Serialize<T>(string name, T propertyValue, T defaultValue) where T : struct

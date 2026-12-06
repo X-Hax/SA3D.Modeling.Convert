@@ -16,7 +16,10 @@ namespace SA3D.Modeling.Convert.Weighted
 	[JsonConverter(typeof(JsonConverter))]
 	public struct WeightedCorner : IEquatable<WeightedCorner>
 	{
-		private class JsonConverter : SimpleJsonObjectConverter<WeightedCorner>
+		/// <summary>
+		/// Json converter
+		/// </summary>
+		public class JsonConverter : SimpleJsonObjectConverter<WeightedCorner>
 		{
 			private const string _vertexIndex = nameof(VertexIndex);
 			private const string _diffuse = nameof(Diffuse);
@@ -26,7 +29,7 @@ namespace SA3D.Modeling.Convert.Weighted
 			private const string _attributes2 = nameof(Attributes2);
 			private const string _attributes3 = nameof(Attributes3);
 
-
+			/// <inheritdoc/>
 			public override ReadOnlyDictionary<string, PropertyDefinition> PropertyDefinitions { get; } = new(new Dictionary<string, PropertyDefinition>()
 			{
 				{ _vertexIndex, new(PropertyTokenType.Number, (ushort)0) },
@@ -38,6 +41,7 @@ namespace SA3D.Modeling.Convert.Weighted
 				{ _attributes3, new(PropertyTokenType.String, 0) },
 			});
 
+			/// <inheritdoc/>
 			protected override object? ReadValue(ref Utf8JsonReader reader, string propertyName, ReadOnlyDictionary<string, object?> values, JsonSerializerOptions options)
 			{
 				switch(propertyName)
@@ -59,6 +63,7 @@ namespace SA3D.Modeling.Convert.Weighted
 				}
 			}
 
+			/// <inheritdoc/>
 			protected override WeightedCorner Create(ReadOnlyDictionary<string, object?> values)
 			{
 				return new()
@@ -73,6 +78,7 @@ namespace SA3D.Modeling.Convert.Weighted
 				};
 			}
 
+			/// <inheritdoc/>
 			protected override void WriteValues(Utf8JsonWriter writer, WeightedCorner value, JsonSerializerOptions options)
 			{
 				writer.WriteNumber(_vertexIndex, value.VertexIndex);

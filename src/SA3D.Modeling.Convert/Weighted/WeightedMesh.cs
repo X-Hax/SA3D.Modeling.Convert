@@ -14,7 +14,10 @@ namespace SA3D.Modeling.Convert.Weighted
 	[JsonConverter(typeof(JsonConverter))]
 	public class WeightedMesh : ICloneable
 	{
-		private class JsonConverter : SimpleJsonObjectConverter<WeightedMesh>
+		/// <summary>
+		/// Json converter
+		/// </summary>
+		public class JsonConverter : SimpleJsonObjectConverter<WeightedMesh>
 		{
 			private const string _label = nameof(Label);
 			private const string _vertices = nameof(Vertices);
@@ -22,6 +25,7 @@ namespace SA3D.Modeling.Convert.Weighted
 			private const string _triangleSets = nameof(TriangleSets);
 			private const string _materials = nameof(Materials);
 
+			/// <inheritdoc/>
 			public override ReadOnlyDictionary<string, PropertyDefinition> PropertyDefinitions { get; } = new(new Dictionary<string, PropertyDefinition>()
 			{
 				{ _label, new(PropertyTokenType.String, null, true) },
@@ -31,6 +35,7 @@ namespace SA3D.Modeling.Convert.Weighted
 				{ _materials, new(PropertyTokenType.Array, null) }
 			});
 
+			/// <inheritdoc/>
 			protected override object? ReadValue(ref Utf8JsonReader reader, string propertyName, ReadOnlyDictionary<string, object?> values, JsonSerializerOptions options)
 			{
 				switch(propertyName)
@@ -50,6 +55,7 @@ namespace SA3D.Modeling.Convert.Weighted
 				}
 			}
 
+			/// <inheritdoc/>
 			protected override WeightedMesh Create(ReadOnlyDictionary<string, object?> values)
 			{
 				return new(
@@ -63,6 +69,7 @@ namespace SA3D.Modeling.Convert.Weighted
 				};
 			}
 
+			/// <inheritdoc/>
 			protected override void WriteValues(Utf8JsonWriter writer, WeightedMesh value, JsonSerializerOptions options)
 			{
 				if(value.Label != null)

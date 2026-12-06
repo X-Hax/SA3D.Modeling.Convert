@@ -15,7 +15,10 @@ namespace SA3D.Modeling.Convert.Weighted
 	[JsonConverter(typeof(JsonConverter))]
 	public struct WeightedVertex : IEquatable<WeightedVertex>, ICloneable
 	{
-		private class JsonConverter : SimpleJsonObjectConverter<WeightedVertex>
+		/// <summary>
+		/// Json converters
+		/// </summary>
+		public class JsonConverter : SimpleJsonObjectConverter<WeightedVertex>
 		{
 			private const string _position = nameof(Position);
 			private const string _normal = nameof(Normal);
@@ -49,6 +52,7 @@ namespace SA3D.Modeling.Convert.Weighted
 				}
 			}
 
+			/// <inheritdoc/>
 			protected override WeightedVertex Create(ReadOnlyDictionary<string, object?> values)
 			{
 				return new()
@@ -60,6 +64,7 @@ namespace SA3D.Modeling.Convert.Weighted
 				};
 			}
 
+			/// <inheritdoc/>
 			protected override void WriteValues(Utf8JsonWriter writer, WeightedVertex value, JsonSerializerOptions options)
 			{
 				writer.WritePropertyName(_position);
