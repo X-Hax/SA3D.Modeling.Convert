@@ -1,14 +1,89 @@
-﻿using System;
+﻿using J113D.Json;
+using SA3D.Common.Converters;
+using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Numerics;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace SA3D.Modeling.Convert.Weighted
 {
 	/// <summary>
 	/// Vertex with a position, direction and weight values.
 	/// </summary>
+	[JsonConverter(typeof(JsonConverter))]
 	public struct WeightedVertex : IEquatable<WeightedVertex>, ICloneable
 	{
+		private class JsonConverter : SimpleJsonObjectConverter<WeightedVertex>
+		{
+			private const string _position = nameof(Position);
+			private const string _normal = nameof(Normal);
+			private const string _weights = nameof(Weights);
+			private const string _userAttributes = nameof(UserAttributes);
+
+
+			/// <inheritdoc/>
+			public override ReadOnlyDictionary<string, PropertyDefinition> PropertyDefinitions { get; } = new(new Dictionary<string, PropertyDefinition>()
+			{
+				{ _position, new(PropertyTokenType.String, Vector3.Zero) },
+				{ _normal, new(PropertyTokenType.String, DefaultNormal) },
+				{ _weights, new(PropertyTokenType.Object, null, true) },
+				{ _userAttributes, new(PropertyTokenType.String, 0u) },
+			});
+
+			/// <inheritdoc/>
+			protected override object? ReadValue(ref Utf8JsonReader reader, string propertyName, ReadOnlyDictionary<string, object?> values, JsonSerializerOptions options)
+			{
+				switch(propertyName)
+				{
+					case _position:
+					case _normal:
+						return JsonSerializer.Deserialize<Vector3>(ref reader, options);
+					case _weights:
+						return JsonSerializer.Deserialize<float[]?>(ref reader, options);
+					case _userAttributes:
+						return UInt32HexConverter.ConvertFrom(reader.GetString()!, propertyName);
+					default:
+						throw new InvalidPropertyException();
+				}
+			}
+
+			protected override WeightedVertex Create(ReadOnlyDictionary<string, object?> values)
+			{
+				return new()
+				{
+					Position = (Vector3)values[_position]!,
+					Normal = (Vector3)values[_normal]!,
+					Weights = (float[]?)values[_weights],
+					UserAttributes = (uint)values[_userAttributes]!,
+				};
+			}
+
+			protected override void WriteValues(Utf8JsonWriter writer, WeightedVertex value, JsonSerializerOptions options)
+			{
+				writer.WritePropertyName(_position);
+				JsonSerializer.Serialize(writer, value.Position, options);
+
+				if(value.Normal != DefaultNormal)
+				{
+					writer.WritePropertyName(_normal);
+					JsonSerializer.Serialize(writer, value.Normal, options);
+				}
+
+				if(value.Weights != null)
+				{
+					writer.WritePropertyName(_weights);
+					JsonSerializer.Serialize(writer, value.Weights, options);
+				}
+
+				if(value.UserAttributes != 0)
+				{
+					writer.WriteString(_userAttributes, UInt32HexConverter.ConvertTo(value.UserAttributes));
+				}
+			}
+		}
+
 		/// <summary>
 		/// Default normal direction for weighted vertices.
 		/// </summary>

@@ -1,14 +1,93 @@
-﻿using SA3D.Common;
+﻿using J113D.Json;
+using SA3D.Common;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace SA3D.Modeling.Convert.Weighted
 {
 	/// <summary>
 	/// Helper class for model conversions
 	/// </summary>
+	[JsonConverter(typeof(JsonConverter))]
 	public class WeightedMesh : ICloneable
 	{
+		private class JsonConverter : SimpleJsonObjectConverter<WeightedMesh>
+		{
+			private const string _label = nameof(Label);
+			private const string _vertices = nameof(Vertices);
+			private const string _weightNodeIndexMap = nameof(WeightNodeIndexMap);
+			private const string _triangleSets = nameof(TriangleSets);
+			private const string _materials = nameof(Materials);
+
+			public override ReadOnlyDictionary<string, PropertyDefinition> PropertyDefinitions { get; } = new(new Dictionary<string, PropertyDefinition>()
+			{
+				{ _label, new(PropertyTokenType.String, null, true) },
+				{ _vertices, new(PropertyTokenType.Array, null) },
+				{ _weightNodeIndexMap, new(PropertyTokenType.Array, null, true) },
+				{ _triangleSets, new(PropertyTokenType.Array, null) },
+				{ _materials, new(PropertyTokenType.Array, null) }
+			});
+
+			protected override object? ReadValue(ref Utf8JsonReader reader, string propertyName, ReadOnlyDictionary<string, object?> values, JsonSerializerOptions options)
+			{
+				switch(propertyName)
+				{
+					case _label:
+						return reader.GetString();
+					case _vertices:
+						return JsonSerializer.Deserialize<WeightedVertex[]>(ref reader, options);
+					case _weightNodeIndexMap:
+						return JsonSerializer.Deserialize<int[]?>(ref reader, options);
+					case _triangleSets:
+						return JsonSerializer.Deserialize<WeightedCorner[][]>(ref reader, options);
+					case _materials:
+						return JsonSerializer.Deserialize<WeightedMaterial[]>(ref reader, options);
+					default:
+						throw new InvalidPropertyException();
+				}
+			}
+
+			protected override WeightedMesh Create(ReadOnlyDictionary<string, object?> values)
+			{
+				return new(
+					(WeightedVertex[])values[_vertices]!,
+					(WeightedCorner[][])values[_triangleSets]!,
+					(WeightedMaterial[])values[_materials]!,
+					(string?)values[_label]
+				)
+				{
+					WeightNodeIndexMap = (int[]?)values[_weightNodeIndexMap]
+				};
+			}
+
+			protected override void WriteValues(Utf8JsonWriter writer, WeightedMesh value, JsonSerializerOptions options)
+			{
+				if(value.Label != null)
+				{
+					writer.WriteString(_label, value.Label);
+				}
+
+				writer.WritePropertyName(_vertices);
+				JsonSerializer.Serialize(writer, value.Vertices, options);
+
+				if(value.WeightNodeIndexMap != null)
+				{
+					writer.WritePropertyName(_weightNodeIndexMap);
+					JsonSerializer.Serialize(writer, value.WeightNodeIndexMap, options);
+				}
+
+				writer.WritePropertyName(_triangleSets);
+				JsonSerializer.Serialize(writer, value.TriangleSets, options);
+
+				writer.WritePropertyName(_materials);
+				JsonSerializer.Serialize(writer, value.Materials, options);
+
+			}
+		}
+
 		/// <summary>
 		/// Label of the weighted mesh, if available.
 		/// </summary>

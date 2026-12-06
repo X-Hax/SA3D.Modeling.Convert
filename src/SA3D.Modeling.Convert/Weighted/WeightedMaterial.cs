@@ -1,15 +1,247 @@
-﻿using SA3D.Modeling.Mesh;
+﻿using J113D.Json;
+using SA3D.Modeling.Mesh;
 using SA3D.Modeling.Mesh.Ginja.Parameters;
 using SA3D.Modeling.Structs;
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace SA3D.Modeling.Convert.Weighted
 {
 	/// <summary>
 	/// Material (surface rendering) properties for a weighted mesh.
 	/// </summary>
+	[JsonConverter(typeof(JsonConverter))]
 	public struct WeightedMaterial : IEquatable<WeightedMaterial>
 	{
+		private class JsonConverter : SimpleJsonObjectConverter<WeightedMaterial>
+		{
+			private const string _diffuse = nameof(Diffuse);
+			private const string _specular = nameof(Specular);
+			private const string _specularExponent = nameof(SpecularExponent);
+			private const string _ambient = nameof(Ambient);
+			private const string _textureIndex = nameof(TextureIndex);
+			private const string _textureFilterMode = nameof(TextureFilterMode);
+			private const string _mipmapDistanceMultiplier = nameof(MipmapDistanceMultiplier);
+			private const string _sourceBlendMode = nameof(SourceBlendMode);
+			private const string _destinationBlendMode = nameof(DestinationBlendMode);
+			private const string _texcoordPrecisionLevel = nameof(TexcoordPrecisionLevel);
+			private const string _polygonAttributeCount = nameof(PolygonAttributeCount);
+			private const string _alphaMode = nameof(AlphaMode);
+			private const string _doubleSided = nameof(DoubleSided);
+			private const string _useTexture = nameof(UseTexture);
+			private const string _anisotropicFiltering = nameof(AnisotropicFiltering);
+			private const string _clampU = nameof(ClampU);
+			private const string _clampV = nameof(ClampV);
+			private const string _mirrorU = nameof(MirrorU);
+			private const string _mirrorV = nameof(MirrorV);
+			private const string _environmentMapping = nameof(EnvironmentMapping);
+			private const string _ignoreLighting = nameof(IgnoreLighting);
+			private const string _ignoreAmbient = nameof(IgnoreAmbient);
+			private const string _ignoreSpecular = nameof(IgnoreSpecular);
+			private const string _flatShading = nameof(FlatShading);
+			private const string _forceIncludeTextureCoordinates = nameof(ForceIncludeTextureCoordinates);
+			private const string _ginjaUseVertexColorForDiffuse = nameof(GinjaUseVertexColorForDiffuse);
+			private const string _ginjaUseVertexColorForAmbient = nameof(GinjaUseVertexColorForAmbient);
+			private const string _ginjaTevStageParameter = nameof(GinjaTevStageParameter);
+			private const string _ginjaTexGenParameter = nameof(GinjaTexGenParameter);
+
+			public override ReadOnlyDictionary<string, PropertyDefinition> PropertyDefinitions { get; } = new(new Dictionary<string, PropertyDefinition>()
+			{
+				{ _diffuse, new(PropertyTokenType.String, DefaultValues.Diffuse) },
+				{ _specular, new(PropertyTokenType.String, DefaultValues.Specular) },
+				{ _specularExponent, new(PropertyTokenType.Number, DefaultValues.SpecularExponent) },
+				{ _ambient, new(PropertyTokenType.String, DefaultValues.Ambient) },
+				{ _textureIndex, new(PropertyTokenType.Number, DefaultValues.TextureIndex) },
+				{ _textureFilterMode, new(PropertyTokenType.String, DefaultValues.TextureFilterMode) },
+				{ _mipmapDistanceMultiplier, new(PropertyTokenType.Number, DefaultValues.MipmapDistanceMultiplier) },
+				{ _sourceBlendMode, new(PropertyTokenType.String, DefaultValues.SourceBlendMode) },
+				{ _destinationBlendMode, new(PropertyTokenType.String, DefaultValues.DestinationBlendMode) },
+				{ _texcoordPrecisionLevel, new(PropertyTokenType.Number, DefaultValues.TexcoordPrecisionLevel) },
+				{ _polygonAttributeCount, new(PropertyTokenType.Number, DefaultValues.PolygonAttributeCount) },
+				{ _alphaMode, new(PropertyTokenType.String, DefaultValues.AlphaMode) },
+				{ _doubleSided, new(PropertyTokenType.Bool, DefaultValues.DoubleSided) },
+				{ _useTexture, new(PropertyTokenType.Bool, DefaultValues.UseTexture) },
+				{ _anisotropicFiltering, new(PropertyTokenType.Bool, DefaultValues.AnisotropicFiltering) },
+				{ _clampU, new(PropertyTokenType.Bool, DefaultValues.ClampU) },
+				{ _clampV, new(PropertyTokenType.Bool, DefaultValues.ClampV) },
+				{ _mirrorU, new(PropertyTokenType.Bool, DefaultValues.MirrorU) },
+				{ _mirrorV, new(PropertyTokenType.Bool, DefaultValues.MirrorV) },
+				{ _environmentMapping, new(PropertyTokenType.Bool, DefaultValues.EnvironmentMapping) },
+				{ _ignoreLighting, new(PropertyTokenType.Bool, DefaultValues.IgnoreLighting) },
+				{ _ignoreAmbient, new(PropertyTokenType.Bool, DefaultValues.IgnoreAmbient) },
+				{ _ignoreSpecular, new(PropertyTokenType.Bool, DefaultValues.IgnoreSpecular) },
+				{ _flatShading, new(PropertyTokenType.Bool, DefaultValues.FlatShading) },
+				{ _forceIncludeTextureCoordinates, new(PropertyTokenType.Bool, DefaultValues.ForceIncludeTextureCoordinates) },
+				{ _ginjaUseVertexColorForDiffuse, new(PropertyTokenType.Bool, DefaultValues.GinjaUseVertexColorForDiffuse) },
+				{ _ginjaUseVertexColorForAmbient, new(PropertyTokenType.Bool, DefaultValues.GinjaUseVertexColorForAmbient) },
+				{ _ginjaTevStageParameter, new(PropertyTokenType.Object, DefaultValues.GinjaTevStageParameter) },
+				{ _ginjaTexGenParameter, new(PropertyTokenType.Object, DefaultValues.GinjaTexGenParameter) },
+			});
+
+			protected override object? ReadValue(ref Utf8JsonReader reader, string propertyName, ReadOnlyDictionary<string, object?> values, JsonSerializerOptions options)
+			{
+				switch(propertyName)
+				{
+					case _diffuse:
+					case _specular:
+					case _ambient:
+						return JsonSerializer.Deserialize<Color>(ref reader, options);
+					case _specularExponent:
+					case _mipmapDistanceMultiplier:
+						return reader.GetSingle();
+					case _textureIndex:
+						return reader.GetUInt32();
+					case _textureFilterMode:
+						return JsonSerializer.Deserialize<FilterMode>(ref reader, options);
+					case _sourceBlendMode:
+					case _destinationBlendMode:
+						return JsonSerializer.Deserialize<BlendMode>(ref reader, options);
+					case _texcoordPrecisionLevel:
+					case _polygonAttributeCount:
+						return reader.GetByte();
+					case _alphaMode:
+						return JsonSerializer.Deserialize<AlphaMode>(ref reader, options);
+					case _doubleSided:
+					case _useTexture:
+					case _anisotropicFiltering:
+					case _clampU:
+					case _clampV:
+					case _mirrorU:
+					case _mirrorV:
+					case _environmentMapping:
+					case _ignoreLighting:
+					case _ignoreAmbient:
+					case _ignoreSpecular:
+					case _flatShading:
+					case _forceIncludeTextureCoordinates:
+					case _ginjaUseVertexColorForDiffuse:
+					case _ginjaUseVertexColorForAmbient:
+						return reader.GetBoolean();
+					case _ginjaTevStageParameter:
+						return JsonSerializer.Deserialize<GinjaTevStageParameter>(ref reader, options);
+					case _ginjaTexGenParameter:
+						return JsonSerializer.Deserialize<GinjaTexGenParameter>(ref reader, options);
+					default:
+						throw new InvalidPropertyException();
+
+				}
+			}
+
+			protected override WeightedMaterial Create(ReadOnlyDictionary<string, object?> values)
+			{
+				return new()
+				{
+					Diffuse = (Color)values[_diffuse]!,
+					Specular = (Color)values[_specular]!,
+					SpecularExponent = (float)values[_specularExponent]!,
+					Ambient = (Color)values[_ambient]!,
+					TextureIndex = (uint)values[_textureIndex]!,
+					TextureFilterMode = (FilterMode)values[_textureFilterMode]!,
+					MipmapDistanceMultiplier = (float)values[_mipmapDistanceMultiplier]!,
+					SourceBlendMode = (BlendMode)values[_sourceBlendMode]!,
+					DestinationBlendMode = (BlendMode)values[_destinationBlendMode]!,
+					TexcoordPrecisionLevel = (byte)values[_texcoordPrecisionLevel]!,
+					PolygonAttributeCount = (byte)values[_polygonAttributeCount]!,
+					AlphaMode = (AlphaMode)values[_alphaMode]!,
+					DoubleSided = (bool)values[_doubleSided]!,
+					UseTexture = (bool)values[_useTexture]!,
+					AnisotropicFiltering = (bool)values[_anisotropicFiltering]!,
+					ClampU = (bool)values[_clampU]!,
+					ClampV = (bool)values[_clampV]!,
+					MirrorU = (bool)values[_mirrorU]!,
+					MirrorV = (bool)values[_mirrorV]!,
+					EnvironmentMapping = (bool)values[_environmentMapping]!,
+					IgnoreLighting = (bool)values[_ignoreLighting]!,
+					IgnoreAmbient = (bool)values[_ignoreAmbient]!,
+					IgnoreSpecular = (bool)values[_ignoreSpecular]!,
+					FlatShading = (bool)values[_flatShading]!,
+					ForceIncludeTextureCoordinates = (bool)values[_forceIncludeTextureCoordinates]!,
+					GinjaUseVertexColorForDiffuse = (bool)values[_ginjaUseVertexColorForDiffuse]!,
+					GinjaUseVertexColorForAmbient = (bool)values[_ginjaUseVertexColorForAmbient]!,
+					GinjaTevStageParameter = (GinjaTevStageParameter)values[_ginjaTevStageParameter]!,
+					GinjaTexGenParameter = (GinjaTexGenParameter)values[_ginjaTexGenParameter]!,
+				};
+			}
+
+			protected override void WriteValues(Utf8JsonWriter writer, WeightedMaterial value, JsonSerializerOptions options)
+			{
+				void Serialize<T>(string name, T propertyValue, T defaultValue) where T : struct
+				{
+					if(!propertyValue.Equals(defaultValue))
+					{
+						writer.WritePropertyName(name);
+						JsonSerializer.Serialize(writer, propertyValue, options);
+					}
+				}
+
+				void WriteBool(string name, bool propertyValue)
+				{
+					if(propertyValue)
+					{
+						writer.WriteBoolean(name, propertyValue);
+					}
+				}
+
+
+				Serialize(_diffuse, value.Diffuse, DefaultValues.Diffuse);
+				Serialize(_specular, value.Specular, DefaultValues.Specular);
+
+				if(value.SpecularExponent != DefaultValues.SpecularExponent)
+				{
+					writer.WriteNumber(_specularExponent, value.SpecularExponent);
+				}
+
+				Serialize(_ambient, value.Ambient, DefaultValues.Ambient);
+
+				if(value.TextureIndex != DefaultValues.TextureIndex)
+				{
+					writer.WriteNumber(_textureIndex, value.TextureIndex);
+				}
+
+				Serialize(_textureFilterMode, value.TextureFilterMode, DefaultValues.TextureFilterMode);
+
+				if(value.MipmapDistanceMultiplier != DefaultValues.MipmapDistanceMultiplier)
+				{
+					writer.WriteNumber(_mipmapDistanceMultiplier, value.MipmapDistanceMultiplier);
+				}
+
+				Serialize(_sourceBlendMode, value.SourceBlendMode, DefaultValues.SourceBlendMode);
+				Serialize(_destinationBlendMode, value.DestinationBlendMode, DefaultValues.DestinationBlendMode);
+
+				if(value.TexcoordPrecisionLevel != DefaultValues.TexcoordPrecisionLevel)
+				{
+					writer.WriteNumber(_texcoordPrecisionLevel, value.TexcoordPrecisionLevel);
+				}
+
+				if(value.PolygonAttributeCount != DefaultValues.PolygonAttributeCount)
+				{
+					writer.WriteNumber(_polygonAttributeCount, value.PolygonAttributeCount);
+				}
+
+				Serialize(_alphaMode, value.AlphaMode, DefaultValues.AlphaMode);
+				WriteBool(_doubleSided, value.DoubleSided);
+				WriteBool(_useTexture, value.UseTexture);
+				WriteBool(_anisotropicFiltering, value.AnisotropicFiltering);
+				WriteBool(_clampU, value.ClampU);
+				WriteBool(_clampV, value.ClampV);
+				WriteBool(_mirrorU, value.MirrorU);
+				WriteBool(_mirrorV, value.MirrorV);
+				WriteBool(_environmentMapping, value.EnvironmentMapping);
+				WriteBool(_ignoreLighting, value.IgnoreLighting);
+				WriteBool(_ignoreAmbient, value.IgnoreAmbient);
+				WriteBool(_ignoreSpecular, value.IgnoreSpecular);
+				WriteBool(_flatShading, value.FlatShading);
+				WriteBool(_forceIncludeTextureCoordinates, value.ForceIncludeTextureCoordinates);
+				WriteBool(_ginjaUseVertexColorForDiffuse, value.GinjaUseVertexColorForDiffuse);
+				WriteBool(_ginjaUseVertexColorForAmbient, value.GinjaUseVertexColorForAmbient);
+				Serialize(_ginjaTevStageParameter, value.GinjaTevStageParameter, DefaultValues.GinjaTevStageParameter);
+				Serialize(_ginjaTexGenParameter, value.GinjaTexGenParameter, DefaultValues.GinjaTexGenParameter);
+			}
+		}
+
 		/// <summary>
 		/// Default material values.
 		/// </summary>
