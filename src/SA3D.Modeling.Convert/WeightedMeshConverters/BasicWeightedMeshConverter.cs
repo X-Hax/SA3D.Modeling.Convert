@@ -323,8 +323,8 @@ namespace SA3D.Modeling.Convert.WeightedMeshConverters
 						{
 							polygons[r] = new BasicTriangle(
 								triangles[i].VertexIndex,
-								triangles[i].VertexIndex,
-								triangles[i].VertexIndex
+								triangles[i + 1].VertexIndex,
+								triangles[i + 2].VertexIndex
 							);
 						}
 					}
