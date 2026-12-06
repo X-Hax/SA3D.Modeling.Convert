@@ -36,9 +36,9 @@ namespace SA3D.Modeling.Convert.Weighted
 				{ _diffuse, new(PropertyTokenType.String, DefaultDiffuse) },
 				{ _specular, new(PropertyTokenType.String, DefaultSpecular) },
 				{ _texCoord, new(PropertyTokenType.String, Vector2.Zero) },
-				{ _attributes1, new(PropertyTokenType.String, 0) },
-				{ _attributes2, new(PropertyTokenType.String, 0) },
-				{ _attributes3, new(PropertyTokenType.String, 0) },
+				{ _attributes1, new(PropertyTokenType.String, (ushort)0) },
+				{ _attributes2, new(PropertyTokenType.String, (ushort)0) },
+				{ _attributes3, new(PropertyTokenType.String, (ushort)0) },
 			});
 
 			/// <inheritdoc/>

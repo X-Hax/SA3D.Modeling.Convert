@@ -31,7 +31,7 @@ namespace SA3D.Modeling.Convert.Weighted
 			{
 				{ _position, new(PropertyTokenType.String, Vector3.Zero) },
 				{ _normal, new(PropertyTokenType.String, DefaultNormal) },
-				{ _weights, new(PropertyTokenType.Object, null, true) },
+				{ _weights, new(PropertyTokenType.Array, null, true) },
 				{ _userAttributes, new(PropertyTokenType.String, 0u) },
 			});
 
